@@ -1,0 +1,76 @@
+(()=>{let p=[],n=null,v=(()=>{let e=!1;return{login:function(){e=!0},logout:function(){e=!1},isLoggedIn:function(){return e}}})();function c(){var e=v.isLoggedIn(),t=document.getElementById("admin-section"),o=document.getElementById("admin-btn-label"),n=document.getElementById("nav-admin"),i=document.getElementById("btn-admin-login");e?(t&&(t.style.display="block"),n&&(n.style.display="inline-block"),i&&(i.style.display="inline-flex"),o&&(o.innerText="لوحة التحكم (Admin)")):(t&&(t.style.display="none"),n&&(n.style.display="none"),i&&(i.style.display="none"),o&&(o.innerText="دخول الإدارة"))}var t=0,o=null;function i(){v.isLoggedIn()?document.getElementById("admin-section")?.scrollIntoView({behavior:"smooth"}):document.getElementById("admin-login-modal")?.classList.add("active")}function u(){document.getElementById("admin-login-modal")?.classList.remove("active")}function y(){if(v.isLoggedIn()){var o=document.getElementById("nouveau-product-select"),e=document.getElementById("nouveau-custom-title"),n=document.getElementById("nouveau-active-toggle");if(o&&globalProducts&&0!==globalProducts.length){let t="function"==typeof getNouveauArrivageSettings?getNouveauArrivageSettings():{active:!0,productId:globalProducts[0].id,title:"🔥 Nouveau Arrivage - وصل حديثاً للمتجر!"};var d=globalProducts.map(e=>`
+    <option value="${e.id}" ${e.id===t.productId?"selected":""}>
+      ${e.name} (${e.price.toLocaleString()} DH) - ${e.category}
+    </option>
+  `).join("");o.innerHTML=d,e&&document.activeElement!==e&&(e.value=t.title||"🔥 Nouveau Arrivage - وصل حديثاً للمتجر!"),n&&(n.checked=!1!==t.active)}o=document.getElementById("admin-products-table-body");if(o){let n=(document.getElementById("admin-search")?.value||"").toLowerCase().trim(),i=document.getElementById("admin-filter-category")?.value||"all",a=document.getElementById("admin-filter-stock")?.value||"all";d=document.getElementById("admin-sort")?.value||"date";let e=[...globalProducts];e=e.filter(e=>{if("all"!==i&&e.category!==i)return!1;if("all"!==a){var t=void 0!==e.stockQuantity?e.stockQuantity:10;if("In Stock"===a&&("Out of Stock"===e.stockStatus||t<=0))return!1;if("Low Stock"===a&&(5<t||t<=0))return!1;if("Out of Stock"===a&&"Out of Stock"!==e.stockStatus&&0<t)return!1}if(n){var t=e.name.toLowerCase().includes(n),o=(e.brand||"").toLowerCase().includes(n),e=(e.tags||[]).some(e=>e.toLowerCase().includes(n));if(!t&&!o&&!e)return!1}return!0}),"name"===d?e.sort((e,t)=>e.name.localeCompare(t.name)):"price"===d?e.sort((e,t)=>t.price-e.price):"sales"===d?e.sort((e,t)=>(t.salesCount||0)-(e.salesCount||0)):e.sort((e,t)=>new Date(t.dateAdded||0)-new Date(e.dateAdded||0)),0===e.length?o.innerHTML=`
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">
+          لا توجد منتجات تطابق البحث أو الفلاتر المختارة.
+        </td>
+      </tr>
+    `:o.innerHTML=e.map(e=>{var t=e.images&&0<e.images.length?e.images[0]:"/assets/logo.jpg";let o="";var n=void 0!==e.stockQuantity?e.stockQuantity:10;return o="Out of Stock"===e.stockStatus||n<=0?'<span class="stock-indicator stock-out"><span class="stock-dot"></span>🔴 Out of Stock</span>':n<=5||"Low Stock"===e.stockStatus?`<span class="stock-indicator stock-low"><span class="stock-dot"></span>🟡 Low Stock (${n})</span>`:`<span class="stock-indicator stock-in"><span class="stock-dot"></span>🟢 In Stock (${n})</span>`,`
+      <tr>
+        <td>
+          <div class="tbl-product">
+            <img src="${t}" class="tbl-img" onerror="this.src='/assets/logo.jpg'">
+            <div>
+              <div style="font-weight: 800; color: var(--text-main); font-size: 0.95rem;">${e.name}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">${e.platform||"PC"}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span style="font-weight: 700; color: var(--primary); font-size: 0.85rem;">${e.category}</span>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">${e.brand}</div>
+        </td>
+        <td>
+          <div style="font-weight: 800; color: var(--text-main); font-size: 1rem;">${e.price.toLocaleString()} DH</div>
+          ${e.oldPrice?`<div style="font-size: 0.78rem; color: var(--text-dim); text-decoration: line-through;">${e.oldPrice.toLocaleString()} DH</div>`:""}
+        </td>
+        <td>${o}</td>
+        <td>
+          <div class="tbl-actions">
+            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openProductModal('${e.id}')" title="تعديل">
+              ✏️ Edit
+            </button>
+            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.85rem;" onclick="quickViewProduct('${e.id}')" title="معاينة">
+              👁️ Preview
+            </button>
+            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.85rem;" onclick="duplicateProduct('${e.id}')" title="نسخ">
+              📦 Duplicate
+            </button>
+            <button class="btn btn-danger" style="padding: 6px 10px; font-size: 0.85rem;" onclick="promptDeleteProduct('${e.id}')" title="حذف">
+              🗑️ Delete
+            </button>
+          </div>
+        </td>
+      </tr>
+    `}).join("")}}}function a(t=null){var e=document.getElementById("product-modal"),o=document.getElementById("product-modal-title");if(e){if(t){var n=globalProducts.find(e=>e.id===t);if(!n)return;o.innerHTML=`<i class="fa-solid fa-pen-to-square"></i> تعديل المنتج (Edit: ${n.name})`,document.getElementById("edit-prod-id").value=n.id,document.getElementById("edit-prod-name").value=n.name,document.getElementById("edit-prod-price").value=n.price,document.getElementById("edit-prod-oldprice").value=n.oldPrice||"",document.getElementById("edit-prod-category").value=n.category,document.getElementById("edit-prod-brand").value=n.brand,document.getElementById("edit-prod-platform").value=n.platform||"PC",document.getElementById("edit-prod-stockstatus").value=n.stockStatus||"In Stock",document.getElementById("edit-prod-stockqty").value=void 0!==n.stockQuantity?n.stockQuantity:10,document.getElementById("edit-prod-tags").value=(n.tags||[]).join(", "),document.getElementById("edit-prod-description").value=n.description||"",document.getElementById("edit-prod-specs").value=n.specs?JSON.stringify(n.specs,null,2):"",p=n.images?[...n.images]:["/assets/logo.jpg"]}else o.innerHTML='<i class="fa-solid fa-plus-circle"></i> إضافة منتج جديد (Add New Product)',document.getElementById("product-form").reset(),document.getElementById("edit-prod-id").value="",p=[];d(),e.classList.add("active")}}function f(){document.getElementById("product-modal")?.classList.remove("active")}function d(){var e=document.getElementById("image-preview-list");e&&(e.innerHTML=p.map((e,t)=>`
+    <div class="image-preview-item ${0===t?"main-image":""}">
+      <img src="${e}" onerror="this.src='/assets/logo.jpg'">
+      ${0===t?'<span class="main-tag">MAIN ⭐</span>':""}
+      <div class="image-actions">
+        ${0!==t?`<button type="button" class="img-btn" onclick="setMainImage(${t})" title="تحديد كصورة رئيسية">⭐</button>`:""}
+        ${0<t?`<button type="button" class="img-btn" onclick="moveImageOrder(${t}, -1)" title="تحريك لأعلى">⬆️</button>`:""}
+        ${t<p.length-1?`<button type="button" class="img-btn" onclick="moveImageOrder(${t}, 1)" title="تحريك لأسفل">⬇️</button>`:""}
+        <button type="button" class="img-btn" onclick="deleteImageFromList(${t})" title="حذف الصورة">🗑️</button>
+      </div>
+    </div>
+  `).join(""))}function w(){try{localStorage.setItem("ghma_products",JSON.stringify(globalProducts))}catch(e){console.error("Error persisting products",e)}}async function e(t){var e=globalProducts.find(e=>e.id===t);if(e){e={...e,id:"prod-"+Date.now(),name:e.name+" (نسخة مكررة)",dateAdded:(new Date).toISOString()};if(window.FirebaseDB&&"function"==typeof window.FirebaseDB.saveProduct)try{await window.FirebaseDB.saveProduct(e)}catch(e){console.warn("Saving duplicated product to Firebase warning:",e)}globalProducts.unshift(e),w(),applyFilters(),y(),a(e.id)}}function l(){document.getElementById("delete-confirm-modal")?.classList.remove("active"),n=null}document.addEventListener("DOMContentLoaded",function(){var e=document.getElementById("nav-brand");e&&e.addEventListener("click",function(e){e.preventDefault(),t++,clearTimeout(o),5<=t?(t=0,i()):o=setTimeout(function(){t=0},1800)})}),window.openAdminLoginModal=i,window.closeAdminLoginModal=u,window.submitAdminLogin=async function(e){e.preventDefault();var e=document.getElementById("login-email")?.value.trim(),t=document.getElementById("login-password")?.value,o=document.getElementById("login-error-msg"),n=document.querySelector('#admin-login-form button[type="submit"]'),i=atob("Z2FtaW5nLmh1Yi5tYUBnbWFpbC5jb20=");if(e.toLowerCase()!==i)o&&(o.innerText="عذراً! هذا الحساب غير مصرح له بالدخول كمسؤول.",o.style.display="block");else{n&&(n.disabled=!0),o&&(o.style.display="none");try{var{getAuth:a,signInWithEmailAndPassword:d}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),{initializeApp:l,getApps:r}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),s={apiKey:"AIzaSyD8F2GfKOgecl5olQJ0RhlLGpQV6i1mSwg",authDomain:"gaminghub-2fc53.firebaseapp.com",databaseURL:"https://gaminghub-2fc53-default-rtdb.europe-west1.firebasedatabase.app",projectId:"gaminghub-2fc53",storageBucket:"gaminghub-2fc53.firebasestorage.app",messagingSenderId:"369113214708",appId:"1:369113214708:web:1de9e71f20edddc23af8a1"};await d(a(r().length?r()[0]:l(s)),e,t),v.login(),o&&(o.style.display="none"),u(),c(),"function"==typeof applyFilters&&applyFilters(),y(),document.getElementById("admin-section")?.scrollIntoView({behavior:"smooth"})}catch(e){o&&(o.innerText="خطأ في تسجيل الدخول: " + (e.message || "حاول مرة أخرى!"),o.style.display="block"),console.error("Admin login error:",e)}finally{n&&(n.disabled=!1)}}},window.logoutAdmin=async function(){try{var{getAuth:e,signOut:t}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),o=(await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js")).getApps;0<o().length&&await t(e(o()[0]))}catch(e){console.warn("Firebase signout error",e)}v.logout(),c(),"function"==typeof applyFilters&&applyFilters(),window.scrollTo({top:0,behavior:"smooth"})},window.renderAdminDashboard=y,window.openProductModal=a,window.closeProductModal=f,window.triggerFileInput=function(){document.getElementById("file-input")?.click()},window.handleFilesSelected=function(e){(e=e.target.files)&&0!==e.length&&Array.from(e).forEach(e=>{var t=new FileReader;t.onload=function(e){e=e.target.result;p.push(e),d()},t.readAsDataURL(e)})},window.addImageFromUrl=function(){var e=document.getElementById("image-url-input");e&&e.value.trim()&&(p.push(e.value.trim()),e.value="",d())},window.deleteImageFromList=function(e){p.splice(e,1),d()},window.moveImageOrder=function(e,t){var o;0<=(t=e+t)&&t<p.length&&(o=p[e],p[e]=p[t],p[t]=o,d())},window.setMainImage=function(e){var[e]=p.splice(e,1);p.unshift(e),d()},window.saveProduct=async function(e){if(e&&e.preventDefault(),v.isLoggedIn()){let t=document.getElementById("edit-prod-id").value||"prod-"+Date.now();var e=document.getElementById("edit-prod-name").value.trim(),n=parseFloat(document.getElementById("edit-prod-price").value)||0,i=parseFloat(document.getElementById("edit-prod-oldprice").value)||null,a=document.getElementById("edit-prod-category").value,d=document.getElementById("edit-prod-brand").value.trim(),l=document.getElementById("edit-prod-platform").value,r=document.getElementById("edit-prod-stockstatus").value,s=parseInt(document.getElementById("edit-prod-stockqty").value)||0,c=document.getElementById("edit-prod-description").value.trim(),u=document.getElementById("edit-prod-tags").value,m=document.getElementById("edit-prod-specs").value;let o={};if(m.trim())try{o=JSON.parse(m)}catch(e){o={Details:m.trim()}}var m=u?u.split(",").map(e=>e.trim()).filter(Boolean):[],u=0<p.length?p:["/assets/logo.jpg"],g=i&&n<i?Math.round((i-n)/i*100):0,e={id:t,name:e,price:n,oldPrice:i,discount:g,category:a,brand:d,platform:l,stockStatus:r,stockQuantity:s,description:c,specs:o,tags:m,images:u,dateAdded:(new Date).toISOString()};if(window.FirebaseDB&&"function"==typeof window.FirebaseDB.saveProduct)try{await window.FirebaseDB.saveProduct(e)}catch(e){console.warn("Saving product to Firebase warning:",e)}n=globalProducts.findIndex(e=>e.id===t),i=(-1!==n?globalProducts[n]=e:globalProducts.unshift(e),w(),f(),applyFilters(),y(),"function"==typeof getNouveauArrivageSettings?getNouveauArrivageSettings():null);i&&i.productId===t&&!1!==i.active&&"function"==typeof openNouveauArrivageModal&&openNouveauArrivageModal(!1)}},window.previewCurrentEditProduct=function(){var e,t=document.getElementById("edit-prod-name").value||"اسم المنتج التجريبي",o=parseFloat(document.getElementById("edit-prod-price").value)||0,n=parseFloat(document.getElementById("edit-prod-oldprice").value)||null,i=document.getElementById("edit-prod-category").value,a=document.getElementById("edit-prod-brand").value,d=document.getElementById("edit-prod-description").value,l=(p,quickViewProduct("preview-temp"),document.getElementById("preview-modal-body"));l&&(e=0<p.length?p[0]:"/assets/logo.jpg",l.innerHTML=`
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+        <div style="background: #000; border-radius: var(--radius-md); padding: 16px; display: flex; align-items: center; justify-content: center;">
+          <img src="${e}" style="max-width: 100%; max-height: 260px; object-fit: contain;">
+        </div>
+        <div>
+          <span class="product-category-brand">${a} • ${i}</span>
+          <h3 style="font-size: 1.3rem; font-weight: 800; margin: 8px 0;">${t}</h3>
+          
+          <div style="margin: 12px 0;">
+            <span style="font-size: 1.6rem; font-weight: 900; color: var(--primary);">${o.toLocaleString()} DH</span>
+            ${n?`<span style="font-size: 1rem; color: var(--text-dim); text-decoration: line-through; margin-right: 10px;">${n.toLocaleString()} DH</span>`:""}
+          </div>
+
+          <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px;">${d||""}</p>
+        </div>
+      </div>
+    `)},window.promptDeleteProduct=function(t){n=t;var e=globalProducts.find(e=>e.id===t),o=document.getElementById("delete-prod-title");o&&e&&(o.innerText=`هل أنت متأكد من حذف المنتج: "${e.name}"؟`),document.getElementById("delete-confirm-modal")?.classList.add("active")},window.closeDeleteModal=l,window.confirmDeleteProduct=async function(){if(v.isLoggedIn()&&n){if(window.FirebaseDB&&"function"==typeof window.FirebaseDB.deleteProduct)try{await window.FirebaseDB.deleteProduct(n)}catch(e){console.warn("Deleting product from Firebase warning:",e)}globalProducts=globalProducts.filter(e=>e.id!==n),w(),cart=cart.filter(e=>e.id!==n),saveCart(),updateCartBadge(),l(),applyFilters(),y()}},window.duplicateProduct=void 0!==e?e:null,window.quickToggleStock="undefined"!=typeof quickToggleStock?quickToggleStock:null,window.checkAdminSession=void 0!==c?c:null})();
